@@ -401,4 +401,24 @@ public class GildedRoseTests
         Assert.Equal(itemOneInitialQuality - 4, items[0].Quality);
         Assert.Equal(itemTwoInitialQuality - 4, items[1].Quality);
     }
+
+    [Fact]
+    public void ItemsWithTooHighQualityAreCorrectedOnEnforceValidItems()
+    {
+        // Arrange
+        IList<ExtendedItem> items = [
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = 0, // Once the day is updated, this becomes negative, so we expect the quality to drop quickly at this point
+                Quality = GildedRose.ItemMaxQuality + 1,
+            },
+        ];
+        GildedRose app = new GildedRose(items);
+
+        // Act
+        app.EnforceValidItems();
+
+        // Assert
+        Assert.Equal(GildedRose.ItemMaxQuality, items[0].Quality);
+    }
 }

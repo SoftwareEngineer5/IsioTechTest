@@ -67,6 +67,7 @@ public class Program
         };
 
         var app = new GildedRose(items);
+        app.EnforceValidItems();
 
         int days = 2;
         if (args.Length > 0)

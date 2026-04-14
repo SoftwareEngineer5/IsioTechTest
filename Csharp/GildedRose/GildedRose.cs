@@ -13,6 +13,20 @@ public class GildedRose
         this.Items = Items;
     }
 
+    /// <summary>
+    /// This method forces that the input items have valid values.
+    /// </summary>
+    public void EnforceValidItems()
+    {
+        foreach (var item in Items)
+        {
+            if (item.Quality > ItemMaxQuality)
+            {
+                item.Quality = ItemMaxQuality;
+            }
+        }
+    }
+
     public void UpdateQuality()
     {
         foreach (var item in Items)
