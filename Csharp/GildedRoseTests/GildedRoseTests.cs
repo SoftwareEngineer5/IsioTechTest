@@ -1,6 +1,7 @@
 ﻿using AutoFixture;
 using GildedRoseKata;
 using GildedRoseKata.Models;
+using Microsoft.VisualBasic;
 using System.Collections.Generic;
 using Xunit;
 
@@ -327,11 +328,14 @@ public class GildedRoseTests
     public void LegendaryItemDoesNotDepreciateOrNeedSelling()
     {
         // Arrange
+        var initialSellIn = 0;
+        var initialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality);
         IList<ExtendedItem> items = [
             new ExtendedItem {
                 Name = _fixture.Create<string>(),
-                SellIn = _fixture.Create<int>(),
-                Quality = _fixture.Create<int>(),
+                SellIn = initialSellIn,
+                Quality = initialQuality,
+                IsLegendary = true,
             },
         ];
         GildedRose app = new GildedRose(items);
@@ -340,6 +344,7 @@ public class GildedRoseTests
         app.UpdateQuality();
 
         // Assert
-
+        Assert.Equal(initialSellIn, items[0].SellIn);
+        Assert.Equal(initialQuality, items[0].Quality);
     }
 }

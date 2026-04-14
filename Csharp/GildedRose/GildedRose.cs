@@ -17,6 +17,12 @@ public class GildedRose
     {
         foreach (var item in Items)
         {
+            if (item.IsLegendary)
+            {
+                // These don't need selling and don't change in quality
+                continue;
+            }
+
             item.SellIn -= 1;
 
             var qualityChange = DetermineQualityChange(item);
