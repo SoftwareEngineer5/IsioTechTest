@@ -36,7 +36,7 @@ public class GildedRoseTests
             new ExtendedItem {
                 Name = _fixture.Create<string>(),
                 SellIn = initialSellIn,
-                Quality = _fixture.Create<int>(),
+                Quality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality),
             },
         ];
         GildedRose app = new(items);
@@ -122,7 +122,7 @@ public class GildedRoseTests
     public void AppreciatingItemQualityIncreasesWhenInDate()
     {
         // Arrange
-        var initialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality);
+        var initialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 1);
         IList<ExtendedItem> items = [
             new ExtendedItem {
                 Name = _fixture.Create<string>(),
@@ -197,14 +197,23 @@ public class GildedRoseTests
     }
 
     [Fact]
-    public void BackStagePassesIncreaseInQualityWhenMoreThanSevenDaysToSellIn()
+    public void BackStagePassIncreasesInQualityWhenMoreThanSevenDaysToSellIn()
     {
         // Arrange
+        var itemOneInitialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 1);
+        var itemTwoInitialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 1);
         IList<ExtendedItem> items = [
             new ExtendedItem {
                 Name = _fixture.Create<string>(),
-                SellIn = _fixture.Create<int>(),
-                Quality = _fixture.Create<int>(),
+                SellIn = 9, // After day is incremented, will have 8 days to sell this in (i.e. we're at the limit)
+                Quality = itemOneInitialQuality,
+                IsBackstagePass = true,
+            },
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = _fixture.CreateInt(9, 255), // Max is arbitrary
+                Quality = itemTwoInitialQuality,
+                IsBackstagePass = true,
             },
         ];
         GildedRose app = new GildedRose(items);
@@ -213,17 +222,35 @@ public class GildedRoseTests
         app.UpdateQuality();
 
         // Assert
+        Assert.Equal(itemOneInitialQuality + 1, items[0].Quality);
+        Assert.Equal(itemTwoInitialQuality + 1, items[1].Quality);
     }
 
     [Fact]
-    public void BackStagePassesIncreaseInQualityQuicklyWhenBetweenSevenAndThreeDaysToSellIn()
+    public void BackStagePassIncreasesInQualityQuicklyWhenBetweenSevenAndThreeDaysToSellIn()
     {
         // Arrange
+        var itemOneInitialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 3);
+        var itemTwoInitialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 3);
+        var itemThreeInitialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 3);
         IList<ExtendedItem> items = [
             new ExtendedItem {
                 Name = _fixture.Create<string>(),
-                SellIn = _fixture.Create<int>(),
-                Quality = _fixture.Create<int>(),
+                SellIn = 8, // After day is incremented, this will give 7 days to sell this in (i.e. we're at the upper limit)
+                Quality = itemOneInitialQuality,
+                IsBackstagePass = true,
+            },
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = _fixture.CreateInt(4, 8), // After day is incremented, will give between 3 and 7 days to sell this in
+                Quality = itemTwoInitialQuality,
+                IsBackstagePass = true,
+            },
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = 4, // After day is incremented, will give 3 days to sell this in (i.e. we're at the lower limit)
+                Quality = itemThreeInitialQuality,
+                IsBackstagePass = true,
             },
         ];
         GildedRose app = new GildedRose(items);
@@ -232,18 +259,36 @@ public class GildedRoseTests
         app.UpdateQuality();
 
         // Assert
-
+        Assert.Equal(itemOneInitialQuality + 3, items[0].Quality);
+        Assert.Equal(itemTwoInitialQuality + 3, items[1].Quality);
+        Assert.Equal(itemThreeInitialQuality + 3, items[2].Quality);
     }
 
     [Fact]
-    public void BackStagePassesIncreaseInQualityVeryQuicklyWhenLessThanTwoDaysToSellIn()
+    public void BackStagePassIncreasesInQualityVeryQuicklyWhenLessThanTwoDaysToSellIn()
     {
         // Arrange
+        var itemOneInitialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 4);
+        var itemTwoInitialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 4);
+        var itemThreeInitialQuality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality - 4);
         IList<ExtendedItem> items = [
             new ExtendedItem {
                 Name = _fixture.Create<string>(),
-                SellIn = _fixture.Create<int>(),
-                Quality = _fixture.Create<int>(),
+                SellIn = 3, // After day is incremented, this will give 2 days to sell this in (i.e. we're at the upper limit)
+                Quality = itemOneInitialQuality,
+                IsBackstagePass = true,
+            },
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = _fixture.CreateInt(1, 3), // After day is incremented, will give between 0 and 2 days to sell this in
+                Quality = itemTwoInitialQuality,
+                IsBackstagePass = true,
+            },
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = 1, // After day is incremented, will give 0 days to sell this in (i.e. we're at the lower limit)
+                Quality = itemThreeInitialQuality,
+                IsBackstagePass = true,
             },
         ];
         GildedRose app = new GildedRose(items);
@@ -252,18 +297,21 @@ public class GildedRoseTests
         app.UpdateQuality();
 
         // Assert
-
+        Assert.Equal(itemOneInitialQuality + 4, items[0].Quality);
+        Assert.Equal(itemTwoInitialQuality + 4, items[1].Quality);
+        Assert.Equal(itemThreeInitialQuality + 4, items[2].Quality);
     }
 
     [Fact]
-    public void BackStagePassesWorthlessWhenNegativeDaysToSellIn()
+    public void BackStagePassIsWorthlessWhenNegativeDaysToSellIn()
     {
         // Arrange
         IList<ExtendedItem> items = [
             new ExtendedItem {
                 Name = _fixture.Create<string>(),
-                SellIn = _fixture.Create<int>(),
-                Quality = _fixture.Create<int>(),
+                SellIn = 0,
+                Quality = _fixture.CreateInt(1, GildedRose.ItemMaxQuality),
+                IsBackstagePass = true,
             },
         ];
         GildedRose app = new GildedRose(items);
@@ -272,7 +320,7 @@ public class GildedRoseTests
         app.UpdateQuality();
 
         // Assert
-
+        Assert.Equal(0, items[0].Quality);
     }
 
     [Fact]

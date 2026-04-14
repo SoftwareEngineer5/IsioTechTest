@@ -19,16 +19,7 @@ public class GildedRose
         {
             item.SellIn -= 1;
 
-            var qualityChange = -1;
-            if (item.SellIn < 0)
-            {
-                // Out of date items degrade twice as fast
-                qualityChange = -2;
-            }
-            else if (item.AppreciatesInQuality)
-            {
-                qualityChange = 1;
-            }
+            var qualityChange = DetermineQualityChange(item);
 
             item.Quality += qualityChange;
 
@@ -43,5 +34,41 @@ public class GildedRose
                 item.Quality = ItemMaxQuality;
             }
         }
+    }
+
+    private static int DetermineQualityChange(ExtendedItem item)
+    {
+        if (item.IsBackstagePass)
+        {
+            if (item.SellIn < 0)
+            {
+                // Worthless once concert is finished
+                return -item.Quality;
+            }
+            else if (item.SellIn < 3)
+            {
+                return 4;
+            }
+            else if (item.SellIn < 8)
+            {
+                return 3;
+            }
+
+            // Otherwise appreciates by 1
+            return 1;
+        }
+
+        if (item.SellIn < 0)
+        {
+            // Out of date items degrade twice as fast
+            return -2;
+        }
+        else if (item.AppreciatesInQuality)
+        {
+            return 1;
+        }
+
+        // Regular items degrade in quality each day
+        return -1;
     }
 }
