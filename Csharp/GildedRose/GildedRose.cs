@@ -67,7 +67,9 @@ public class GildedRose
         if (item.SellIn < 0)
         {
             // Out of date items degrade twice as fast
-            return -2;
+            return item.IsConjured
+                ? -4 // And conjured items twice as fast again
+                : -2;
         }
         else if (item.AppreciatesInQuality)
         {
@@ -75,6 +77,8 @@ public class GildedRose
         }
 
         // Regular items degrade in quality each day
-        return -1;
+        return item.IsConjured
+            ? -2 // And conjured items degrade twice as fast
+            : -1;
     }
 }

@@ -347,4 +347,58 @@ public class GildedRoseTests
         Assert.Equal(initialSellIn, items[0].SellIn);
         Assert.Equal(initialQuality, items[0].Quality);
     }
+
+    [Fact]
+    public void ConjuredItemsDepreciateTwiceAsFastWhenInDate()
+    {
+        // Arrange
+        // Min quality is 2 for this test as we expect a change of 2
+        var initialQuality = _fixture.CreateInt(2, GildedRose.ItemMaxQuality);
+        IList<ExtendedItem> items = [
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = _fixture.Create<int>(), // Fixture should always generate a positive integer
+                Quality = initialQuality,
+                IsConjured = true,
+            },
+        ];
+        GildedRose app = new GildedRose(items);
+
+        // Act
+        app.UpdateQuality();
+
+        // Assert
+        Assert.Equal(initialQuality - 2, items[0].Quality);
+    }
+
+    [Fact]
+    public void ConjuredItemsDepreciateTwiceAsFastWhenOutOfDate()
+    {
+        // Arrange
+        // Ensure quality at least 4 as it will decrease by 4
+        var itemOneInitialQuality = _fixture.CreateInt(4, GildedRose.ItemMaxQuality);
+        var itemTwoInitialQuality = _fixture.CreateInt(4, GildedRose.ItemMaxQuality);
+        IList<ExtendedItem> items = [
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = 0, // Once the day is updated, this becomes negative, so we expect the quality to drop quickly at this point
+                Quality = itemOneInitialQuality,
+                IsConjured = true,
+            },
+            new ExtendedItem {
+                Name = _fixture.Create<string>(),
+                SellIn = -_fixture.Create<int>(), // Flip sign to get negative integer,
+                Quality = itemTwoInitialQuality,
+                IsConjured = true,
+            },
+        ];
+        GildedRose app = new GildedRose(items);
+
+        // Act
+        app.UpdateQuality();
+
+        // Assert
+        Assert.Equal(itemOneInitialQuality - 4, items[0].Quality);
+        Assert.Equal(itemTwoInitialQuality - 4, items[1].Quality);
+    }
 }
