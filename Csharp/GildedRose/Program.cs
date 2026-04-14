@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GildedRoseKata.Models;
+using System;
 using System.Collections.Generic;
 
 namespace GildedRoseKata;
@@ -9,33 +10,60 @@ public class Program
     {
         Console.WriteLine("OMGHAI!");
 
-        IList<Item> items = new List<Item>
+        IList<ExtendedItem> items = new List<ExtendedItem>
         {
-            new Item {Name = "+5 Dexterity Vest", SellIn = 10, Quality = 20},
-            new Item {Name = "Aged Brie", SellIn = 2, Quality = 0},
-            new Item {Name = "Elixir of the Mongoose", SellIn = 5, Quality = 7},
-            new Item {Name = "Sulfuras, Hand of Ragnaros", SellIn = 0, Quality = 80},
-            new Item {Name = "Sulfuras, Hand of Ragnaros", SellIn = -1, Quality = 80},
-            new Item
+            new ExtendedItem {
+                Name = "+5 Dexterity Vest",
+                SellIn = 10,
+                Quality = 20,
+            },
+            new ExtendedItem {
+                Name = "Aged Brie",
+                SellIn = 2,
+                Quality = 0,
+                AppreciatesInQuality = true,
+            },
+            new ExtendedItem {
+                Name = "Elixir of the Mongoose",
+                SellIn = 5,
+                Quality = 7,
+            },
+            new ExtendedItem {
+                Name = "Sulfuras, Hand of Ragnaros",
+                Quality = 80,
+                IsLegendary = true,
+            },
+            new ExtendedItem {
+                Name = "Sulfuras, Hand of Ragnaros",
+                Quality = 80,
+                IsLegendary = true,
+            },
+            new ExtendedItem
             {
                 Name = "Backstage passes to a TAFKAL80ETC concert",
                 SellIn = 15,
-                Quality = 20
+                Quality = 20,
+                IsBackstagePass = true,
             },
-            new Item
+            new ExtendedItem
             {
                 Name = "Backstage passes to a TAFKAL80ETC concert",
                 SellIn = 10,
-                Quality = 49
+                Quality = 49,
+                IsBackstagePass = true,
             },
-            new Item
+            new ExtendedItem
             {
                 Name = "Backstage passes to a TAFKAL80ETC concert",
                 SellIn = 5,
-                Quality = 49
+                Quality = 49,
+                IsBackstagePass = true,
             },
-            // this conjured item does not work properly yet
-            new Item {Name = "Conjured Mana Cake", SellIn = 3, Quality = 6}
+            new ExtendedItem {
+                Name = "Conjured Mana Cake",
+                Quality = 6,
+                IsConjured = true,
+            }
         };
 
         var app = new GildedRose(items);
