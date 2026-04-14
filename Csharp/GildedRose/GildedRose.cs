@@ -1,4 +1,5 @@
 ﻿using GildedRoseKata.Models;
+using System;
 using System.Collections.Generic;
 
 namespace GildedRoseKata;
@@ -22,6 +23,7 @@ public class GildedRose
         {
             if (item.Quality > ItemMaxQuality)
             {
+                Console.WriteLine($"{item.Name} has an initial quality of {item.Quality}, but the maximum allowed is {ItemMaxQuality}. Setting to max.");
                 item.Quality = ItemMaxQuality;
             }
         }
